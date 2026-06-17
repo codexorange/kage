@@ -62,7 +62,7 @@ func (h *Handler) Handle(conn net.Conn) {
 			return
 		}
 
-		h.logger.Info("request received",
+		h.logger.Debug("request received",
 			"client", remote,
 			"api_key", header.ApiKey,
 			"api_version", header.ApiVersion,
@@ -397,7 +397,11 @@ func (h *Handler) handleFetch(conn net.Conn, dec *protocol.Decoder, header *prot
 			remaining -= payloadLen
 
 			h.metrics.MessagesFetchedTotal.WithLabelValues(topic.TopicName).Inc()
-			h.logger.Info("fetch: batch served",
+			logFn := h.logger.Debug
+			if n > 0 {
+				logFn = h.logger.Info
+			}
+			logFn("fetch: batch served",
 				"topic", topic.TopicName,
 				"partition", part.Partition,
 				"fetch_offset", part.FetchOffset,
